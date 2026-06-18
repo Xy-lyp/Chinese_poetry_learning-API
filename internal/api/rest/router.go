@@ -21,6 +21,10 @@ func SetupRouter(cfg *config.Config, db *database.DB, repo *database.Repository)
 	// CORS middleware
 	router.Use(middleware.CORS())
 
+	// Serve web frontend
+	router.GET("/", func(c *gin.Context) { c.File("web/index.html") })
+	router.Static("/web", "web")
+
 	// Rate limiting middleware
 	if cfg.RateLimit.Enabled {
 		rateLimiter := middleware.NewRateLimiter(cfg.RateLimit.RequestsPerSecond, cfg.RateLimit.Burst)

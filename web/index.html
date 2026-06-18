@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>墨韵诗海 — 中国古诗词学习平台</title>
+<style>
+/* ===== Reset ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1a1a;--ink-light:#444;--ink-lighter:#777;
+  --paper:#faf3e0;--paper-dark:#ede4cc;--paper-darker:#d4c9a8;
+  --cinnabar:#b22222;--cinnabar-light:#d44;
+  --gold:#8b7355;--gold-light:#a89070;
+  --white:#fffef9;
+  --shadow:0 2px 20px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 40px rgba(0,0,0,.08);
+  --radius:10px;--radius-lg:16px;
+  --font-calligraphy:'Ma Shan Zheng','STKaiti','KaiTi',cursive;
+  --font-body:'Noto Serif SC','Source Han Serif SC','STSong','SimSun',serif;
+  --transition:.3s cubic-bezier(.4,0,.2,1);
+}
+html{scroll-behavior:smooth;font-size:18px}
+body{
+  font-family:var(--font-body);background:var(--paper);color:var(--ink);
+  line-height:1.85;min-height:100vh;
+}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:url("data:image/svg+xml,%3Csvg width='150' height='150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)' opacity='.02'/%3E%3C/svg%3E");
+}
+
+/* ===== Side Bamboo Groves ===== */
+.side-left,.side-right{
+  position:fixed;top:0;bottom:0;z-index:0;pointer-events:none;
+  display:flex;align-items:stretch;
+}
+.side-left{left:0;width:min(18vw,220px)}
+.side-right{right:0;width:min(18vw,220px)}
+.side-left svg,.side-right svg{width:100%;height:100%;opacity:.07}
+
+/* ===== Header ===== */
+.header{
+  position:sticky;top:0;z-index:100;
+  background:linear-gradient(180deg,rgba(250,243,224,.98),rgba(250,243,224,.94));
+  backdrop-filter:blur(16px);border-bottom:1px solid var(--paper-darker);
+}
+.header-inner{
+  max-width:1200px;margin:0 auto;padding:.6rem 1.5rem;
+  display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;
+}
+.logo{
+  font-family:var(--font-calligraphy);font-size:2rem;color:var(--ink);
+  text-decoration:none;display:flex;align-items:center;gap:.5rem;white-space:nowrap;
+}
+.logo-dot{width:14px;height:14px;border-radius:50%;background:var(--cinnabar);flex-shrink:0}
+.nav-links{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
+.nav-btn{
+  font-family:var(--font-body);font-size:1rem;padding:.5rem .9rem;
+  border:1px solid transparent;border-radius:var(--radius);
+  background:transparent;color:var(--ink-light);cursor:pointer;
+  transition:var(--transition);white-space:nowrap;
+}
+.nav-btn:hover{color:var(--cinnabar);background:rgba(178,34,34,.05);border-color:var(--paper-darker)}
+.nav-btn.active{color:var(--cinnabar);border-color:var(--cinnabar);font-weight:700;background:rgba(178,34,34,.04)}
+.lang-toggle{
+  font-size:1rem;padding:.5rem .8rem;margin-left:.4rem;
+  border:1px solid var(--paper-darker);border-radius:20px;
+  background:transparent;color:var(--gold);cursor:pointer;
+  font-weight:700;transition:var(--transition);
+}
+.lang-toggle:hover{border-color:var(--gold);background:rgba(139,115,85,.06)}
+
+/* ===== Hero ===== */
+.hero-wrap{position:relative;z-index:1}
+.hero{
+  position:relative;max-width:1000px;margin:0 auto;
+  padding:2.5rem 1.5rem 1.5rem;text-align:center;
+}
+.hero-mountains{
+  position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.1;
+}
+.hero-mountains svg{width:100%;height:100%}
+.hero-content{position:relative;z-index:2}
+.hero-seal-ring{
+  width:110px;height:110px;margin:0 auto 1.5rem;
+  border:3px solid var(--cinnabar);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-calligraphy);font-size:2.8rem;color:var(--cinnabar);
+  box-shadow:0 0 0 6px rgba(178,34,34,.05),0 0 0 14px rgba(178,34,34,.02);
+}
+.hero h1{
+  font-family:var(--font-calligraphy);font-size:5rem;
+  color:var(--ink);line-height:1.2;margin-bottom:.5rem;
+  text-shadow:2px 2px 0 rgba(139,115,85,.06);
+}
+.hero .subtitle{font-size:1.3rem;color:var(--ink-lighter);letter-spacing:.18em;margin-bottom:1.2rem}
+.masters-line{
+  display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;margin:1rem 0 1.8rem;
+}
+.master-seal{
+  width:56px;height:56px;border-radius:50%;
+  border:2px solid var(--paper-darker);background:var(--white);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-calligraphy);font-size:1.1rem;
+  color:var(--ink);transition:var(--transition);
+  box-shadow:0 2px 10px rgba(0,0,0,.04);
+}
+.master-seal.hl{background:var(--cinnabar);color:#fff;border-color:var(--cinnabar)}
+.master-seal:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--cinnabar)}
+.seal-stamps{
+  display:flex;justify-content:center;gap:1.5rem;margin-bottom:.8rem;
+}
+.seal-stamps span{
+  font-family:var(--font-calligraphy);font-size:.8rem;
+  color:var(--cinnabar);opacity:.5;
+  border:1px solid rgba(178,34,34,.2);padding:.2rem .5rem;
+  transform:rotate(-3deg);
+}
+.seal-stamps span:nth-child(2n){transform:rotate(2deg)}
+.hero-divider{
+  width:180px;height:2px;margin:0 auto 1.2rem;
+  background:linear-gradient(90deg,transparent,var(--cinnabar) 25%,var(--gold) 75%,transparent);
+  opacity:.4;
+}
+.hero-poem-card{
+  display:inline-block;text-align:center;padding:2rem 3rem;
+  border-top:1px solid var(--paper-darker);border-bottom:1px solid var(--paper-darker);
+  background:rgba(255,254,249,.3);position:relative;
+  cursor:pointer;transition:var(--transition);margin-bottom:1.5rem;
+}
+.hero-poem-card:hover{background:rgba(139,115,85,.04)}
+.hero-poem-card p{font-size:1.5rem;line-height:2.3;margin:.2rem 0}
+.hero-poem-card .attr{font-size:.9rem;color:var(--ink-lighter);margin-top:1rem}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+
+/* ===== Poet Gallery ===== */
+.poet-gallery{
+  max-width:1100px;margin:0 auto 1rem;padding:0 1.5rem;
+  position:relative;z-index:2;
+}
+.poet-gallery h3{
+  font-family:var(--font-calligraphy);font-size:1.6rem;
+  text-align:center;margin-bottom:1.2rem;color:var(--ink);
+}
+.poet-grid{
+  display:grid;grid-template-columns:repeat(8,1fr);
+  gap:.8rem;
+}
+.poet-card{
+  background:var(--white);border:1px solid var(--paper-darker);
+  border-radius:var(--radius-lg);padding:.8rem .5rem;text-align:center;
+  box-shadow:var(--shadow);transition:var(--transition);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:.3rem;
+}
+.poet-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:var(--gold-light)}
+.poet-card .p-portrait{width:80px;height:90px}
+.poet-card .p-portrait svg{width:100%;height:100%}
+.poet-card .p-name{font-family:var(--font-calligraphy);font-size:1.1rem;color:var(--ink)}
+.poet-card .p-tag{font-size:.7rem;color:var(--ink-lighter)}
+.poet-card .p-line{font-size:.75rem;color:var(--ink-light);line-height:1.5;margin-top:.2rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ===== Main ===== */
+.main-wrap{position:relative;z-index:1}
+.main{max-width:1100px;margin:0 auto;padding:0 1.5rem 4rem}
+.section{display:none}
+.section.active{display:block;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.section-title{font-family:var(--font-calligraphy);font-size:2.2rem;text-align:center;margin-bottom:1.5rem;color:var(--ink)}
+
+/* ===== Buttons ===== */
+.btn{
+  font-family:var(--font-body);font-size:1rem;padding:.65rem 1.8rem;
+  border-radius:var(--radius);cursor:pointer;transition:var(--transition);
+  display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;
+  border:1px solid transparent;
+}
+.btn-primary{background:var(--cinnabar);color:#fff;border-color:var(--cinnabar)}
+.btn-primary:hover{background:var(--cinnabar-light);transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.btn-outline{background:transparent;color:var(--ink);border-color:var(--paper-darker)}
+.btn-outline:hover{border-color:var(--gold);background:var(--white);transform:translateY(-2px)}
+.btn-sm{padding:.45rem 1.1rem;font-size:.9rem}
+
+/* ===== Toolbar ===== */
+.toolbar{
+  display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;
+  margin-bottom:1.5rem;padding:1rem 1.2rem;
+  background:var(--white);border-radius:var(--radius-lg);
+  border:1px solid var(--paper-darker);box-shadow:var(--shadow);
+}
+.toolbar select,.toolbar input{
+  font-family:var(--font-body);font-size:.95rem;
+  padding:.5rem .75rem;border:1px solid var(--paper-darker);
+  border-radius:var(--radius);background:var(--paper);color:var(--ink);
+  outline:none;transition:var(--transition);
+}
+.toolbar select:focus,.toolbar input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(139,115,85,.08)}
+.toolbar input{flex:1;min-width:200px}
+
+/* ===== Poem Grid ===== */
+.poem-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1rem;
+}
+.poem-card-item{
+  background:var(--white);border:1px solid var(--paper-darker);
+  border-radius:var(--radius-lg);padding:1.3rem 1.5rem;
+  box-shadow:var(--shadow);transition:var(--transition);
+  cursor:pointer;position:relative;overflow:hidden;
+}
+.poem-card-item:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--gold-light)}
+.poem-card-item::before{
+  content:'';position:absolute;top:0;left:0;width:3px;height:100%;
+  background:linear-gradient(180deg,var(--cinnabar),var(--gold));
+  opacity:0;transition:opacity .3s;
+}
+.poem-card-item:hover::before{opacity:1}
+.poem-card-item .ptitle{font-family:var(--font-calligraphy);font-size:1.3rem;color:var(--ink);margin-bottom:.3rem}
+.poem-card-item .pmeta{font-size:.85rem;color:var(--ink-lighter);display:flex;gap:.8rem;flex-wrap:wrap;margin-bottom:.4rem}
+.poem-card-item .ppreview{font-size:.95rem;color:var(--ink-light);line-height:1.8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ===== Detail ===== */
+.detail-view{max-width:760px;margin:0 auto}
+.detail-view .poem-card-item{cursor:default;padding:2.5rem}
+.detail-view .poem-card-item:hover{transform:none}
+.detail-view .poem-card-item:hover::before{opacity:0}
+.detail-view .ptitle{font-size:2.2rem;text-align:center}
+.detail-view .pmeta{justify-content:center;margin:.6rem 0 2rem;font-size:.9rem}
+.poem-lines{text-align:center;font-size:1.35rem;line-height:2.5;padding:2rem 0;margin:1rem 0;border-top:1px solid var(--paper-darker);border-bottom:1px solid var(--paper-darker)}
+.poem-lines p{margin:.2rem 0}
+
+/* ===== Pagination ===== */
+.pagination{display:flex;gap:.4rem;justify-content:center;align-items:center;margin-top:2rem;flex-wrap:wrap}
+.pagination button{font-family:var(--font-body);padding:.4rem .85rem;font-size:.9rem;border:1px solid var(--paper-darker);border-radius:var(--radius);background:var(--white);color:var(--ink);cursor:pointer;transition:var(--transition)}
+.pagination button:hover:not(:disabled){border-color:var(--cinnabar);color:var(--cinnabar)}
+.pagination button:disabled{opacity:.3;cursor:default}
+.pagination .pg-current{color:var(--cinnabar);font-weight:700;border-color:var(--cinnabar)}
+.pagination .pg-info{font-size:.85rem;color:var(--ink-lighter);padding:0 .6rem}
+
+/* ===== Stats ===== */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:2rem}
+.stat-card{background:var(--white);border:1px solid var(--paper-darker);border-radius:var(--radius-lg);padding:1.5rem;text-align:center;box-shadow:var(--shadow);transition:var(--transition)}
+.stat-card.clickable{cursor:pointer}
+.stat-card.clickable:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--gold-light)}
+.stat-val{font-family:var(--font-calligraphy);font-size:2.8rem;color:var(--cinnabar)}
+.stat-lbl{font-size:.9rem;color:var(--ink-lighter);margin-top:.3rem}
+
+/* ===== Loading / Empty ===== */
+.loading{text-align:center;padding:4rem;color:var(--ink-lighter)}
+.spinner{width:36px;height:36px;margin:0 auto 1rem;border:3px solid var(--paper-darker);border-top-color:var(--cinnabar);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:4rem;color:var(--ink-lighter)}
+.empty-icon{font-size:3rem;margin-bottom:.8rem}
+
+.back-top{position:fixed;bottom:2rem;right:2rem;z-index:50;width:44px;height:44px;border-radius:50%;background:var(--white);border:1px solid var(--paper-darker);box-shadow:var(--shadow);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);opacity:.6;font-size:1.3rem}
+.back-top:hover{opacity:1;transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+
+/* ===== Responsive ===== */
+@media(max-width:1100px){
+  .side-left,.side-right{width:10vw}
+  .poem-grid{grid-template-columns:repeat(2,1fr)}
+  .poet-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:768px){
+  html{font-size:16px}
+  .side-left,.side-right{display:none}
+  .hero h1{font-size:3rem}
+  .hero-seal-ring{width:70px;height:70px;font-size:2rem}
+  .poem-grid{grid-template-columns:1fr}
+  .poet-grid{grid-template-columns:repeat(4,1fr);gap:.5rem}
+  .poet-card .p-portrait{width:50px;height:60px}
+  .nav-btn{font-size:.8rem;padding:.35rem .5rem}
+}
+@media(max-width:500px){
+  .hero h1{font-size:2.2rem}
+  .poet-grid{grid-template-columns:repeat(3,1fr)}
+}
+::-webkit-scrollbar{width:7px}
+::-webkit-scrollbar-track{background:var(--paper)}
+::-webkit-scrollbar-thumb{background:var(--paper-darker);border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- ===== SIDE BAMBOO GROVES ===== -->
+<div class="side-left" aria-hidden="true">
+  <svg viewBox="0 0 200 1000" preserveAspectRatio="xMaxYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bgrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#1a1a1a" stop-opacity=".8"/><stop offset="100%" stop-color="#1a1a1a" stop-opacity=".1"/>
+      </linearGradient>
+    </defs>
+    <g stroke="url(#bgrad)" fill="none">
+      <!-- Bamboo 1 - thick -->
+      <path d="M30 1000 Q32 800 28 600 Q26 400 32 200 Q34 100 30 0" stroke-width="5"/>
+      <path d="M30 120 Q12 108 5 90" stroke-width="2.5"/>
+      <path d="M30 110 Q48 98 58 80" stroke-width="2"/>
+      <path d="M30 90 Q8 78 2 58" stroke-width="2"/>
+      <path d="M30 80 Q52 68 62 48" stroke-width="2.5"/>
+      <path d="M30 60 Q10 50 4 32" stroke-width="2"/>
+      <path d="M30 50 Q55 38 65 18" stroke-width="2"/>
+      <!-- Bamboo 2 -->
+      <path d="M70 1000 Q68 780 72 560 Q74 400 70 240 Q68 120 72 0" stroke-width="4"/>
+      <path d="M70 150 Q50 138 42 120" stroke-width="2"/>
+      <path d="M70 135 Q90 122 100 102" stroke-width="2.5"/>
+      <path d="M70 110 Q48 98 40 78" stroke-width="2"/>
+      <path d="M70 95 Q92 82 102 62" stroke-width="2"/>
+      <path d="M70 70 Q52 60 44 42" stroke-width="2"/>
+      <!-- Bamboo 3 -->
+      <path d="M110 1000 Q112 820 108 640 Q106 480 112 320 Q114 180 110 0" stroke-width="3.5"/>
+      <path d="M110 180 Q92 170 85 154" stroke-width="2"/>
+      <path d="M110 160 Q128 148 135 130" stroke-width="2"/>
+      <path d="M110 130 Q94 120 88 104" stroke-width="2"/>
+      <path d="M110 110 Q130 98 138 80" stroke-width="2"/>
+      <!-- Bamboo 4 -->
+      <path d="M150 1000 Q148 770 152 540 Q154 360 150 180 Q148 90 152 0" stroke-width="3"/>
+      <path d="M150 200 Q135 190 128 174" stroke-width="2"/>
+      <path d="M150 180 Q168 168 175 150" stroke-width="2"/>
+      <path d="M150 150 Q132 140 126 122" stroke-width="2"/>
+      <!-- Joints -->
+      <ellipse cx="30" cy="280" rx="8" ry="3" fill="#1a1a1a" opacity=".15"/>
+      <ellipse cx="30" cy="520" rx="8" ry="3" fill="#1a1a1a" opacity=".15"/>
+      <ellipse cx="30" cy="720" rx="8" ry="3" fill="#1a1a1a" opacity=".15"/>
+      <ellipse cx="70" cy="350" rx="7" ry="3" fill="#1a1a1a" opacity=".15"/>
+      <ellipse cx="70" cy="650" rx="7" ry="3" fill="#1a1a1a" opacity=".15"/>
+      <ellipse cx="110" cy="450" rx="6" ry="2.5" fill="#1a1a1a" opacity=".15"/>
+      <ellipse cx="110" cy="700" rx="6" ry="2.5" fill="#1a1a1a" opacity=".15"/>
+      <!-- Fallen leaves -->
+      <ellipse cx="20" cy="400" rx="3" ry="8" fill="#1a1a1a" opacity=".08" transform="rotate(30 20 400)"/>
+      <ellipse cx="80" cy="550" rx="2.5" ry="7" fill="#1a1a1a" opacity=".06" transform="rotate(-20 80 550)"/>
+      <ellipse cx="120" cy="300" rx="3" ry="7" fill="#1a1a1a" opacity=".07" transform="rotate(45 120 300)"/>
+    </g>
+  </svg>
+</div>
+
+<div class="side-right" aria-hidden="true">
+  <svg viewBox="0 0 200 1000" preserveAspectRatio="xMinYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bgrad2" x1="1" y1="0" x2="0" y2="0">
+        <stop offset="0%" stop-color="#1a1a1a" stop-opacity=".8"/><stop offset="100%" stop-color="#1a1a1a" stop-opacity=".1"/>
+      </linearGradient>
+    </defs>
+    <g stroke="url(#bgrad2)" fill="none">
+      <!-- Bamboo stems -->
+      <path d="M170 1000 Q168 780 172 560 Q174 400 170 240 Q168 120 172 0" stroke-width="5"/>
+      <path d="M170 100 Q152 88 145 72" stroke-width="2.5"/>
+      <path d="M170 85 Q188 74 195 56" stroke-width="2"/>
+      <path d="M170 65 Q150 54 144 36" stroke-width="2"/>
+      <path d="M170 50 Q190 40 198 22" stroke-width="2.5"/>
+      <path d="M130 1000 Q132 810 128 620 Q126 450 132 280 Q134 150 130 0" stroke-width="4"/>
+      <path d="M130 200 Q112 190 106 174" stroke-width="2"/>
+      <path d="M130 180 Q148 168 155 150" stroke-width="2.5"/>
+      <path d="M130 150 Q114 140 108 122" stroke-width="2"/>
+      <path d="M130 130 Q150 118 158 100" stroke-width="2"/>
+      <path d="M90 1000 Q88 790 92 580 Q94 410 90 240 Q88 130 92 0" stroke-width="3.5"/>
+      <path d="M90 230 Q72 220 66 204" stroke-width="2"/>
+      <path d="M90 210 Q108 198 115 180" stroke-width="2"/>
+      <path d="M90 180 Q74 170 68 152" stroke-width="2"/>
+      <path d="M50 1000 Q48 800 52 600 Q54 450 50 300 Q48 180 52 0" stroke-width="3"/>
+      <path d="M50 280 Q35 270 30 254" stroke-width="2"/>
+      <path d="M50 260 Q68 248 75 230" stroke-width="2"/>
+      <!-- Joints -->
+      <ellipse cx="170" cy="300" rx="8" ry="3" fill="#1a1a1a" opacity=".15"/>
+      <ellipse cx="170" cy="550" rx="8" ry="3" fill="#1a1a1a" opacity=".15"/>
+      <ellipse cx="170" cy="780" rx="8" ry="3" fill="#1a1a1a" opacity=".15"/>
+      <ellipse cx="130" cy="420" rx="7" ry="3" fill="#1a1a1a" opacity=".15"/>
+      <ellipse cx="130" cy="680" rx="7" ry="3" fill="#1a1a1a" opacity=".15"/>
+      <ellipse cx="90" cy="500" rx="6" ry="2.5" fill="#1a1a1a" opacity=".15"/>
+      <!-- Plum blossoms -->
+      <circle cx="100" cy="350" r="4" fill="#b22222" stroke="none" opacity=".3"/>
+      <circle cx="95" cy="345" r="3.5" fill="#b22222" stroke="none" opacity=".25"/>
+      <circle cx="105" cy="347" r="3" fill="#b22222" stroke="none" opacity=".2"/>
+      <circle cx="60" cy="600" r="3.5" fill="#b22222" stroke="none" opacity=".28"/>
+      <circle cx="55" cy="596" r="3" fill="#b22222" stroke="none" opacity=".22"/>
+      <circle cx="140" cy="750" r="4" fill="#b22222" stroke="none" opacity=".3"/>
+      <circle cx="135" cy="746" r="3.5" fill="#b22222" stroke="none" opacity=".25"/>
+      <circle cx="145" cy="748" r="3" fill="#b22222" stroke="none" opacity=".2"/>
+    </g>
+  </svg>
+</div>
+
+<!-- ===== HEADER ===== -->
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="logo" onclick="nav('home');return false"><span class="logo-dot"></span>墨韵诗海</a>
+    <nav class="nav-links">
+      <button class="nav-btn active" data-nav="home" onclick="nav('home')">🏠 首页</button>
+      <button class="nav-btn" data-nav="browse" onclick="nav('browse')">📜 浏览</button>
+      <button class="nav-btn" data-nav="search" onclick="nav('search')">🔍 搜索</button>
+      <button class="nav-btn" data-nav="random" onclick="nav('random')">🎲 随机</button>
+      <button class="nav-btn" data-nav="authors" onclick="nav('authors')">👤 作者</button>
+      <button class="nav-btn" data-nav="dynasties" onclick="nav('dynasties')">🏛 朝代</button>
+      <button class="nav-btn" data-nav="stats" onclick="nav('stats')">📊 统计</button>
+      <button class="lang-toggle" onclick="toggleLang()" id="langBtn">简</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ===== HOME ===== -->
+<section class="section active" id="sec-home">
+  <div class="hero-wrap">
+    <div class="hero">
+      <div class="hero-mountains" aria-hidden="true">
+        <svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="mt1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1a1a" stop-opacity=".3"/><stop offset="100%" stop-color="#1a1a1a" stop-opacity="0"/></linearGradient>
+            <linearGradient id="mt2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1a1a" stop-opacity=".2"/><stop offset="100%" stop-color="#1a1a1a" stop-opacity="0"/></linearGradient>
+            <linearGradient id="mt3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1a1a" stop-opacity=".12"/><stop offset="100%" stop-color="#1a1a1a" stop-opacity="0"/></linearGradient>
+            <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#faf3e0" stop-opacity="0"/><stop offset="60%" stop-color="#faf3e0" stop-opacity=".8"/><stop offset="100%" stop-color="#faf3e0" stop-opacity="1"/></linearGradient>
+          </defs>
+          <path d="M0 300 Q60 200 140 250 Q220 160 300 220 Q380 140 460 200 Q540 130 620 190 Q700 140 780 180 Q860 120 940 200 Q1020 150 1100 210 Q1160 170 1200 220 L1200 400 L0 400Z" fill="url(#mt3)"/>
+          <path d="M0 340 Q100 260 200 310 Q300 230 400 290 Q500 210 600 270 Q700 220 800 260 Q900 200 1000 270 Q1100 220 1200 290 L1200 400 L0 400Z" fill="url(#mt2)"/>
+          <path d="M0 370 Q120 300 240 340 Q360 260 480 320 Q600 270 720 320 Q840 260 960 310 Q1080 270 1200 330 L1200 400 L0 400Z" fill="url(#mt1)"/>
+          <rect x="0" y="270" width="1200" height="130" fill="url(#mist)"/>
+          <ellipse cx="250" cy="385" rx="100" ry="5" fill="#1a1a1a" opacity=".04"/>
+          <ellipse cx="650" cy="392" rx="130" ry="4" fill="#1a1a1a" opacity=".03"/>
+          <ellipse cx="950" cy="388" rx="90" ry="4" fill="#1a1a1a" opacity=".04"/>
+        </svg>
+      </div>
+
+      <div class="hero-content">
+        <div class="hero-seal-ring">诗</div>
+        <h1>墨韵诗海</h1>
+        <p class="subtitle">— 古典诗词 · 沉浸学习 —</p>
+        <div class="seal-stamps"><span>博学之</span><span>审问之</span><span>慎思之</span><span>明辨之</span><span>笃行之</span></div>
+        <div class="hero-divider"></div>
+        <div class="masters-line">
+          <span class="master-seal hl" title="韩愈">韩</span>
+          <span class="master-seal" title="柳宗元">柳</span>
+          <span class="master-seal hl" title="欧阳修">欧</span>
+          <span class="master-seal" title="苏洵">洵</span>
+          <span class="master-seal hl" title="苏轼">轼</span>
+          <span class="master-seal" title="苏辙">辙</span>
+          <span class="master-seal hl" title="王安石">王</span>
+          <span class="master-seal" title="曾巩">曾</span>
+        </div>
+        <div class="hero-poem-card" id="heroPoem" onclick="nav('detail',window._heroPoemId)" title="点击查看详情"><p>加载中...</p></div>
+        <div class="hero-btns">
+          <button class="btn btn-primary" onclick="nav('random')">🎲 随机一首</button>
+          <button class="btn btn-outline" onclick="nav('browse')">📜 浏览诗词</button>
+          <button class="btn btn-outline" onclick="nav('search')">🔍 搜索诗词</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Poet Gallery with recognizable ink-wash portraits -->
+  <div class="poet-gallery">
+    <h3>— 历代诗家 —</h3>
+    <div class="poet-grid" id="poetGrid"></div>
+  </div>
+</section>
+
+<!-- ===== BROWSE ===== -->
+<section class="section" id="sec-browse">
+  <div class="main-wrap"><div class="main">
+    <h2 class="section-title">📜 诗词浏览</h2>
+    <div class="toolbar" style="justify-content:center">
+      <span style="font-size:.95rem;color:var(--ink-lighter)">共 <b id="browseTotal">0</b> 首诗词</span>
+      <select id="browseSize" onchange="loadBrowse(1)">
+        <option value="15">每页 15 首</option><option value="30" selected>每页 30 首</option><option value="60">每页 60 首</option>
+      </select>
+    </div>
+    <div id="browseList" class="poem-grid"></div>
+    <div id="browsePage" class="pagination"></div>
+  </div></div>
+</section>
+
+<!-- ===== SEARCH ===== -->
+<section class="section" id="sec-search">
+  <div class="main-wrap"><div class="main">
+    <h2 class="section-title">🔍 搜索诗词</h2>
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="输入关键词（标题、内容、作者名）..." onkeydown="if(event.key==='Enter')doSearch()">
+      <select id="searchType"><option value="all">全文</option><option value="title">标题</option><option value="content">内容</option><option value="author">作者</option></select>
+      <button class="btn btn-primary btn-sm" onclick="doSearch()">🔍 搜索</button>
+    </div>
+    <div id="searchList" class="poem-grid"></div>
+    <div id="searchPage" class="pagination"></div>
+  </div></div>
+</section>
+
+<!-- ===== RANDOM ===== -->
+<section class="section" id="sec-random">
+  <div class="main-wrap"><div class="main">
+    <h2 class="section-title">🎲 随机推荐</h2>
+    <div class="toolbar">
+      <input type="text" id="randAuthor" placeholder="作者名（可选）" style="max-width:150px">
+      <select id="randDynasty"><option value="">不限朝代</option></select>
+      <select id="randType"><option value="">不限类型</option></select>
+      <button class="btn btn-primary btn-sm" onclick="loadRandom()">🎲 换一首</button>
+    </div>
+    <div id="randomResult"></div>
+  </div></div>
+</section>
+
+<!-- ===== AUTHORS ===== -->
+<section class="section" id="sec-authors">
+  <div class="main-wrap"><div class="main">
+    <h2 class="section-title">👤 诗人作者</h2>
+    <div class="toolbar" style="justify-content:center">
+      <select id="authorDynastyFilter"><option value="">全部朝代</option></select>
+    </div>
+    <div id="authorsList" class="poem-grid"></div>
+    <div id="authorsPage" class="pagination"></div>
+  </div></div>
+</section>
+
+<!-- ===== DYNASTIES ===== -->
+<section class="section" id="sec-dynasties">
+  <div class="main-wrap"><div class="main">
+    <h2 class="section-title">🏛 历史朝代</h2>
+    <div id="dynastiesContent"></div>
+  </div></div>
+</section>
+
+<!-- ===== STATS ===== -->
+<section class="section" id="sec-stats">
+  <div class="main-wrap"><div class="main">
+    <h2 class="section-title">📊 数据统计</h2>
+    <div id="statsContent"></div>
+  </div></div>
+</section>
+
+<!-- ===== DETAIL ===== -->
+<section class="section" id="sec-detail">
+  <div class="main-wrap"><div class="main">
+    <button class="btn btn-outline btn-sm" onclick="goBack()" style="margin-bottom:1rem">← 返回</button>
+    <div id="detailContent" class="detail-view"></div>
+  </div></div>
+</section>
+
+<button class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ===== Poet data with portrait SVGs =====
+const POETS = [
+  {name:'李白',tag:'唐 · 诗仙',line:'天生我材必有用，千金散尽还复来',
+   svg:'<svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g1" cx="50%" cy="30%" r="50%"><stop offset="0%" stop-color="#1a1a1a" stop-opacity=".12"/><stop offset="100%" stop-color="#1a1a1a" stop-opacity="0"/></radialGradient></defs><ellipse cx="40" cy="32" rx="18" ry="22" fill="url(#g1)" stroke="#1a1a1a" stroke-width="1" opacity=".35"/><path d="M32 14 Q40 4 48 14" fill="none" stroke="#1a1a1a" stroke-width="1.5" opacity=".5"/><rect x="28" y="12" width="24" height="5" rx="2" fill="#1a1a1a" opacity=".2"/><path d="M22 55 Q16 80 14 98 L66 98 Q64 80 58 55" fill="#1a1a1a" opacity=".06" stroke="#1a1a1a" stroke-width="1" opacity=".3"/><path d="M22 65 Q12 78 14 90" fill="none" stroke="#1a1a1a" stroke-width="1.2" opacity=".25"/><path d="M58 65 Q70 72 66 85" fill="none" stroke="#1a1a1a" stroke-width="1.2" opacity=".35"/><ellipse cx="30" cy="78" rx="6" ry="4" fill="#1a1a1a" opacity=".08"/><text x="40" y="62" text-anchor="middle" font-size="18" fill="#b22222" opacity=".4" font-family="serif">🍷</text></svg>'},
+  {name:'杜甫',tag:'唐 · 诗圣',line:'安得广厦千万间，大庇天下寒士俱欢颜',
+   svg:'<svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="40" cy="32" rx="16" ry="20" fill="#1a1a1a" opacity=".06" stroke="#1a1a1a" stroke-width="1" opacity=".35"/><path d="M32 16 Q40 6 48 16" fill="none" stroke="#1a1a1a" stroke-width="1.5" opacity=".5"/><rect x="28" y="14" width="24" height="4" rx="2" fill="#1a1a1a" opacity=".18"/><path d="M22 52 Q16 78 14 98 L66 98 Q64 78 58 52" fill="#1a1a1a" opacity=".06" stroke="#1a1a1a" stroke-width="1" opacity=".3"/><path d="M22 62 Q10 68 8 85" fill="none" stroke="#1a1a1a" stroke-width="1.2" opacity=".25"/><path d="M22 50 Q8 42 10 35" fill="none" stroke="#1a1a1a" stroke-width="1" opacity=".2"/><line x1="6" y1="85" x2="20" y2="98" stroke="#1a1a1a" stroke-width="1.5" opacity=".25"/><text x="40" y="58" text-anchor="middle" font-size="16" fill="#1a1a1a" opacity=".3">😟</text></svg>'},
+  {name:'苏轼',tag:'宋 · 东坡居士',line:'大江东去，浪淘尽，千古风流人物',
+   svg:'<svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="40" cy="34" rx="18" ry="20" fill="#1a1a1a" opacity=".06" stroke="#1a1a1a" stroke-width="1" opacity=".35"/><path d="M28 22 Q40 10 52 22" fill="none" stroke="#1a1a1a" stroke-width="2" opacity=".5"/><rect x="26" y="20" width="28" height="6" rx="3" fill="#1a1a1a" opacity=".25"/><path d="M30 18 L28 8 M50 18 L52 8" stroke="#1a1a1a" stroke-width="1" opacity=".3"/><path d="M22 55 Q16 80 14 98 L66 98 Q64 80 58 55" fill="#1a1a1a" opacity=".06" stroke="#1a1a1a" stroke-width="1" opacity=".3"/><path d="M58 65 Q70 72 68 85" fill="none" stroke="#1a1a1a" stroke-width="1.2" opacity=".35"/><text x="40" y="62" text-anchor="middle" font-size="14" fill="#1a1a1a" opacity=".25">🖊</text></svg>'},
+  {name:'白居易',tag:'唐 · 诗魔',line:'同是天涯沦落人，相逢何必曾相识',
+   svg:'<svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="40" cy="32" rx="17" ry="21" fill="#1a1a1a" opacity=".06" stroke="#1a1a1a" stroke-width="1" opacity=".35"/><path d="M32 14 Q40 4 48 14" fill="none" stroke="#1a1a1a" stroke-width="1.5" opacity=".5"/><circle cx="40" cy="8" r="6" fill="#1a1a1a" opacity=".08" stroke="#1a1a1a" stroke-width=".8" opacity=".2"/><path d="M22 55 Q16 80 14 98 L66 98 Q64 80 58 55" fill="#1a1a1a" opacity=".06" stroke="#1a1a1a" stroke-width="1" opacity=".3"/><path d="M22 65 Q12 75 14 88" fill="none" stroke="#1a1a1a" stroke-width="1.2" opacity=".25"/><path d="M58 65 Q68 75 66 88" fill="none" stroke="#1a1a1a" stroke-width="1.2" opacity=".25"/><text x="40" y="62" text-anchor="middle" font-size="16" fill="#1a1a1a" opacity=".3">🙂</text></svg>'},
+  {name:'王维',tag:'唐 · 诗佛',line:'行到水穷处，坐看云起时',
+   svg:'<svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="40" cy="32" rx="17" ry="21" fill="#1a1a1a" opacity=".06" stroke="#1a1a1a" stroke-width="1" opacity=".35"/><path d="M32 14 Q40 4 48 14" fill="none" stroke="#1a1a1a" stroke-width="1.5" opacity=".5"/><rect x="27" y="12" width="26" height="4" rx="2" fill="#1a1a1a" opacity=".15"/><path d="M22 55 Q16 80 14 98 L66 98 Q64 80 58 55" fill="#1a1a1a" opacity=".06" stroke="#1a1a1a" stroke-width="1" opacity=".3"/><path d="M58 65 Q70 72 66 85" fill="none" stroke="#1a1a1a" stroke-width="1.2" opacity=".35"/><text x="39" y="63" font-size="18" opacity=".35">🏔</text></svg>'},
+  {name:'辛弃疾',tag:'宋 · 词中之龙',line:'醉里挑灯看剑，梦回吹角连营',
+   svg:'<svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="40" cy="32" rx="18" ry="20" fill="#1a1a1a" opacity=".06" stroke="#1a1a1a" stroke-width="1" opacity=".35"/><path d="M30 18 Q40 6 50 18" fill="none" stroke="#1a1a1a" stroke-width="1.8" opacity=".5"/><rect x="27" y="16" width="26" height="5" rx="2" fill="#1a1a1a" opacity=".22"/><path d="M22 55 Q16 80 14 98 L66 98 Q64 80 58 55" fill="#1a1a1a" opacity=".06" stroke="#1a1a1a" stroke-width="1" opacity=".3"/><path d="M58 65 Q72 70 70 82" fill="none" stroke="#1a1a1a" stroke-width="1.5" opacity=".3"/><text x="40" y="62" text-anchor="middle" font-size="18" opacity=".35">⚔</text></svg>'},
+  {name:'李清照',tag:'宋 · 易安居士',line:'寻寻觅觅，冷冷清清，凄凄惨惨戚戚',
+   svg:'<svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="40" cy="32" rx="16" ry="20" fill="#1a1a1a" opacity=".06" stroke="#1a1a1a" stroke-width="1" opacity=".35"/><path d="M32 16 Q40 6 48 16" fill="none" stroke="#1a1a1a" stroke-width="1.5" opacity=".5"/><ellipse cx="40" cy="6" rx="14" ry="8" fill="#1a1a1a" opacity=".08" stroke="#1a1a1a" stroke-width=".8" opacity=".2"/><path d="M24 55 Q18 80 16 98 L64 98 Q62 80 56 55" fill="#1a1a1a" opacity=".06" stroke="#1a1a1a" stroke-width="1" opacity=".3"/><path d="M56 65 Q66 75 64 88" fill="none" stroke="#1a1a1a" stroke-width="1.2" opacity=".3"/><text x="41" y="60" text-anchor="middle" font-size="16" opacity=".3">🌸</text></svg>'},
+  {name:'屈原',tag:'先秦 · 楚辞之祖',line:'路漫漫其修远兮，吾将上下而求索',
+   svg:'<svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="40" cy="32" rx="16" ry="22" fill="#1a1a1a" opacity=".07" stroke="#1a1a1a" stroke-width="1" opacity=".35"/><path d="M30 12 Q40 -2 50 12" fill="none" stroke="#1a1a1a" stroke-width="1.8" opacity=".5"/><rect x="27" y="10" width="26" height="5" rx="2" fill="#1a1a1a" opacity=".2"/><path d="M22 55 Q16 82 14 98 L66 98 Q64 82 58 55" fill="#1a1a1a" opacity=".06" stroke="#1a1a1a" stroke-width="1" opacity=".3"/><path d="M22 62 Q8 58 4 50" fill="none" stroke="#1a1a1a" stroke-width="1" opacity=".2"/><text x="40" y="62" text-anchor="middle" font-size="17" opacity=".35">🌿</text></svg>'}
+];
+
+// ===== Render Poet Gallery =====
+function renderPoetGallery(){
+  document.getElementById('poetGrid').innerHTML = POETS.map(p=>'<div class="poet-card" data-poet="'+p.name+'"><div class="p-portrait">'+p.svg+'</div><div class="p-name">'+p.name+'</div><div class="p-tag">'+p.tag+'</div><div class="p-line">'+p.line+'</div></div>').join('');
+}
+
+// ===== Global State =====
+const API = 'http://localhost:1279/api/v1';
+const poemCache = new Map();
+let currentLang = 'zh-Hans';
+let currentSection = 'home';
+let prevSection = 'home';
+let dynasties = [];
+let types = [];
+
+// ===== Navigation =====
+function nav(section, data) {
+  prevSection = currentSection;
+  currentSection = section;
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  const sec = document.getElementById('sec-'+section);
+  if (sec) sec.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.nav===section));
+  window.scrollTo({top:0,behavior:'smooth'});
+  switch(section){
+    case 'home':loadHeroPoem();break;
+    case 'browse':initBrowse();break;
+    case 'search':document.getElementById('searchInput').focus();break;
+    case 'random':initRandom();break;
+    case 'authors':initAuthors();break;
+    case 'dynasties':loadDynastiesView();break;
+    case 'stats':loadStatsView();break;
+    case 'detail':showDetail(data);break;
+  }
+}
+function goBack(){nav(prevSection)}
+
+// ===== Language =====
+function toggleLang(){
+  currentLang=currentLang==='zh-Hans'?'zh-Hant':'zh-Hans';
+  document.getElementById('langBtn').textContent=currentLang==='zh-Hans'?'简':'繁';
+  refreshView();
+}
+async function apiGet(path){
+  const sep=path.includes('?')?'&':'?';
+  const res=await fetch(API+path+sep+'lang='+currentLang);
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  return res.json();
+}
+function refreshView(){
+  switch(currentSection){
+    case 'home':loadHeroPoem();break;
+    case 'browse':loadBrowse(1);break;
+    case 'search':if(document.getElementById('searchInput').value.trim())doSearch();break;
+    case 'random':loadRandom();break;
+    case 'authors':loadAuthors(1);break;
+    case 'dynasties':loadDynastiesView();break;
+    case 'stats':loadStatsView();break;
+  }
+}
+
+// ===== Init =====
+async function init(){
+  renderPoetGallery();
+  try{
+    const[d,m]=await Promise.all([apiGet('/dynasties'),apiGet('/types')]);
+    dynasties=d.data||[];types=m.data||[];
+    populateAllFilters();
+    loadHeroPoem();
+  }catch(e){
+    document.getElementById('heroPoem').innerHTML='<p>床前明月光，疑是地上霜。</p><p>举头望明月，低头思故乡。</p><p class="attr">—— 唐 · 李白《静夜思》</p>';
+    dynasties=[];types=[];
+  }
+}
+init();
+
+function populateAllFilters(){
+  populateSelect('randDynasty','不限朝代',dynasties);
+  populateSelect('randType','不限类型',types);
+  populateSelect('authorDynastyFilter','全部朝代',dynasties);
+}
+function populateSelect(id,placeholder,items){
+  const sel=document.getElementById(id);
+  if(!sel)return;
+  sel.innerHTML='<option value="">'+placeholder+'</option>';
+  items.forEach(i=>{sel.innerHTML+='<option value="'+i.id+'">'+escHtml(i.name)+'</option>'});
+}
+
+// ===== Hero =====
+async function loadHeroPoem(){
+  try{
+    const p=await apiGet('/poems/random');
+    poemCache.set(p.id,p);window._heroPoemId=p.id;
+    const lines=Array.isArray(p.content)?p.content:JSON.parse(p.content||'[]');
+    const author=p.author?p.author.name:'佚名';
+    const dynasty=p.dynasty?p.dynasty.name:'';
+    document.getElementById('heroPoem').innerHTML=lines.slice(0,6).map(l=>'<p>'+escHtml(l)+'</p>').join('')+'<p class="attr">—— '+escHtml(dynasty)+' · '+escHtml(author)+'《'+escHtml(p.title)+'》</p>';
+  }catch(e){}
+}
+
+// ===== Browse =====
+let browsePage=1;
+function initBrowse(){if(!dynasties.length){init();return}loadBrowse(1)}
+async function loadBrowse(pg){
+  browsePage=pg;
+  const list=document.getElementById('browseList');
+  list.innerHTML=loadingHTML('加载中...');
+  try{
+    const size=document.getElementById('browseSize').value;
+    const data=await apiGet('/poems?page='+pg+'&page_size='+size);
+    if(!data.data||!data.data.length){list.innerHTML=emptyHTML('📭','暂无诗词');document.getElementById('browsePage').innerHTML='';return}
+    document.getElementById('browseTotal').textContent=(data.pagination?.total||0).toLocaleString();
+    cachePoems(data.data);
+    list.innerHTML=renderCards(data.data);
+    document.getElementById('browsePage').innerHTML=buildPagination(pg,data.pagination,'loadBrowse');
+  }catch(e){list.innerHTML=emptyHTML('⚠️','加载失败: '+escHtml(e.message))}
+}
+
+// ===== Search =====
+let sPage=1,sQuery='',sType='all';
+function doSearch(pg){const q=document.getElementById('searchInput').value.trim();if(!q)return;sQuery=q;sType=document.getElementById('searchType').value;sPage=pg||1;loadSearch()}
+async function loadSearch(){
+  const list=document.getElementById('searchList');
+  list.innerHTML=loadingHTML('搜索中...');
+  try{
+    const data=await apiGet('/poems/search?q='+encodeURIComponent(sQuery)+'&type='+sType+'&page='+sPage+'&page_size=24');
+    if(!data.data||!data.data.length){list.innerHTML=emptyHTML('🔍','未找到相关诗词，换个关键词试试');document.getElementById('searchPage').innerHTML='';return}
+    cachePoems(data.data);
+    list.innerHTML=renderCards(data.data);
+    document.getElementById('searchPage').innerHTML=buildPagination(sPage,data.pagination,'loadSearch');
+  }catch(e){list.innerHTML=emptyHTML('⚠️','搜索失败: '+escHtml(e.message))}
+}
+
+// ===== Random =====
+function initRandom(){if(!dynasties.length){init();return}populateAllFilters();loadRandom()}
+async function loadRandom(){
+  const el=document.getElementById('randomResult');
+  el.innerHTML=loadingHTML('抽取中...');
+  try{
+    const params=[];
+    const a=document.getElementById('randAuthor').value.trim();
+    const d=document.getElementById('randDynasty').value;
+    const t=document.getElementById('randType').value;
+    if(a)params.push('author='+encodeURIComponent(a));
+    if(d)params.push('dynasty_id='+d);
+    if(t)params.push('type_id='+t);
+    const path='/poems/random'+(params.length?'?'+params.join('&'):'');
+    const p=await apiGet(path);
+    poemCache.set(p.id,p);
+    el.innerHTML=renderDetailHTML(p);
+  }catch(e){el.innerHTML=emptyHTML('⚠️','获取失败: '+escHtml(e.message)+'<br><small>请检查筛选条件是否正确</small>')}
+}
+
+// ===== Authors =====
+let aPage=1;
+function initAuthors(){loadAuthors(1)}
+async function loadAuthors(pg){
+  aPage=pg;
+  const list=document.getElementById('authorsList');
+  list.innerHTML=loadingHTML('加载中...');
+  try{
+    const did=document.getElementById('authorDynastyFilter').value;
+    let url='/authors?page='+pg+'&page_size=40';
+    if(did)url+='&dynasty_id='+did;
+    const data=await apiGet(url);
+    if(!data.data||!data.data.length){list.innerHTML=emptyHTML('👤','暂无作者');return}
+    list.innerHTML='<div class="poem-grid">'+data.data.map(a=>'<div class="poem-card-item" style="display:flex;flex-direction:row;justify-content:space-between;align-items:center" data-author-id="'+a.id+'"><div><div class="ptitle" style="font-size:1.2rem">'+escHtml(a.name)+'</div><div class="pmeta">'+(a.dynasty?'<span>🏛 '+escHtml(a.dynasty)+'</span>':'')+'<span>📝 '+(a.poem_count||0)+' 首</span></div></div><span style="color:var(--ink-lighter);font-size:1.5rem">→</span></div>').join('')+'</div>';
+    document.getElementById('authorsPage').innerHTML=buildPagination(pg,data.pagination,'loadAuthors');
+  }catch(e){list.innerHTML=emptyHTML('⚠️','加载失败: '+escHtml(e.message))}
+}
+
+// ===== Dynasties =====
+async function loadDynastiesView(){
+  const el=document.getElementById('dynastiesContent');
+  el.innerHTML=loadingHTML('加载中...');
+  try{
+    const data=await apiGet('/dynasties');
+    dynasties=data.data||[];
+    populateAllFilters();
+    if(!data.data||!data.data.length){el.innerHTML=emptyHTML('🏛','暂无朝代数据');return}
+    el.innerHTML='<div class="stats-grid">'+data.data.map(d=>'<div class="stat-card clickable" data-dynasty-id="'+d.id+'"><div class="stat-val" style="font-size:1.5rem">'+escHtml(d.name)+'</div><div class="stat-lbl">'+(d.name_en?escHtml(d.name_en):'')+'</div><div style="margin-top:.5rem;font-size:.85rem;color:var(--ink-lighter)">📝 '+(d.poem_count||0).toLocaleString()+' 首 | 👤 '+(d.author_count||0).toLocaleString()+' 位</div></div>').join('')+'</div>';
+  }catch(e){el.innerHTML=emptyHTML('⚠️','加载失败: '+escHtml(e.message))}
+}
+
+// ===== Stats =====
+async function loadStatsView(){
+  const el=document.getElementById('statsContent');
+  el.innerHTML=loadingHTML('加载中...');
+  try{
+    const s=await apiGet('/stats');
+    let html='<div class="stats-grid"><div class="stat-card"><div class="stat-val">'+(s.total_poems||0).toLocaleString()+'</div><div class="stat-lbl">诗词总数</div></div><div class="stat-card"><div class="stat-val">'+(s.total_authors||0).toLocaleString()+'</div><div class="stat-lbl">作者总数</div></div><div class="stat-card"><div class="stat-val">'+(s.total_dynasties||0)+'</div><div class="stat-lbl">朝代数量</div></div></div>';
+    if(s.poems_by_dynasty){html+='<h3 style="font-family:var(--font-calligraphy);font-size:1.5rem;margin:2rem 0 1rem;text-align:center">🏛 各朝代诗词分布</h3><div class="stats-grid">'+s.poems_by_dynasty.map(d=>'<div class="stat-card clickable" data-dynasty-id="'+d.id+'"><div class="stat-val" style="font-size:1.2rem">'+escHtml(d.name)+'</div><div class="stat-lbl">📝 '+(d.poem_count||0).toLocaleString()+' 首 | 👤 '+(d.author_count||0).toLocaleString()+' 位</div></div>').join('')+'</div>'}
+    if(s.poems_by_type){html+='<h3 style="font-family:var(--font-calligraphy);font-size:1.5rem;margin:2rem 0 1rem;text-align:center">📋 各类型诗词分布</h3><div class="stats-grid">'+s.poems_by_type.map(t=>'<div class="stat-card"><div class="stat-val" style="font-size:1.1rem">'+escHtml(t.name)+'</div><div class="stat-lbl">📝 '+(t.poem_count||0).toLocaleString()+' 首</div></div>').join('')+'</div>'}
+    el.innerHTML=html;
+  }catch(e){el.innerHTML=emptyHTML('⚠️','加载统计失败: '+escHtml(e.message))}
+}
+
+// ===== Detail =====
+function showDetail(data){
+  const el=document.getElementById('detailContent');
+  if(data&&typeof data==='object'&&data.id){poemCache.set(data.id,data);el.innerHTML=renderDetailHTML(data)}
+  else if(data&&typeof data==='number'){
+    const cached=poemCache.get(data);
+    if(cached){el.innerHTML=renderDetailHTML(cached);return}
+    el.innerHTML=loadingHTML('加载中...');
+    apiGet('/poems/'+data).then(p=>{poemCache.set(p.id,p);el.innerHTML=renderDetailHTML(p)}).catch(e=>{el.innerHTML=emptyHTML('⚠️','加载失败')});
+  }else{el.innerHTML=emptyHTML('📭','未找到诗词信息')}
+}
+
+// ===== Render =====
+function cachePoems(poems){poems.forEach(p=>poemCache.set(p.id,p))}
+function renderCards(poems){
+  return poems.map(p=>{
+    const lines=Array.isArray(p.content)?p.content:JSON.parse(p.content||'[]');
+    const author=p.author?p.author.name:'佚名';
+    const dynasty=p.dynasty?p.dynasty.name:'';
+    const type=p.type?p.type.name:'';
+    return '<div class="poem-card-item" data-poem-id="'+p.id+'"><div class="ptitle">'+escHtml(p.title)+'</div><div class="pmeta">'+(dynasty?'<span>🏛 '+escHtml(dynasty)+'</span>':'')+(author?'<span>✍️ '+escHtml(author)+'</span>':'')+(type?'<span>📋 '+escHtml(type)+'</span>':'')+'</div><div class="ppreview">'+escHtml(lines.slice(0,3).join('，'))+'</div></div>';
+  }).join('');
+}
+function renderDetailHTML(p){
+  const lines=Array.isArray(p.content)?p.content:JSON.parse(p.content||'[]');
+  const author=p.author?p.author.name:'佚名';
+  const dynasty=p.dynasty?p.dynasty.name:'';
+  const type=p.type?p.type.name:'';
+  return '<div class="poem-card-item"><div class="ptitle">'+escHtml(p.title)+'</div><div class="pmeta">'+(dynasty?'<span>🏛 '+escHtml(dynasty)+'</span>':'')+(author?'<span>✍️ '+escHtml(author)+'</span>':'')+(type?'<span>📋 '+escHtml(type)+'</span>':'')+'</div><div class="poem-lines">'+lines.map(l=>'<p>'+escHtml(l)+'</p>').join('')+'</div><div style="text-align:center;margin-top:1.5rem;display:flex;gap:.8rem;justify-content:center"><button class="btn btn-outline btn-sm" onclick="nav(\'random\')">🎲 再来一首</button><button class="btn btn-outline btn-sm" onclick="nav(\'home\')">🏠 返回首页</button></div></div>';
+}
+function buildPagination(page,pagination,fnName){
+  if(!pagination)return'';
+  const total=pagination.total_pages||1;
+  if(total<=1)return'';
+  let h='';h+='<button '+(page<=1?'disabled':'')+' onclick="'+fnName+'('+(page-1)+')">‹ 上一页</button>';
+  const st=Math.max(1,page-2),ed=Math.min(total,page+2);
+  if(st>1){h+='<button onclick="'+fnName+'(1)">1</button>';if(st>2)h+='<span class="pg-info">···</span>'}
+  for(let i=st;i<=ed;i++)h+='<button onclick="'+fnName+'('+i+')" class="'+(i===page?'pg-current':'')+'">'+i+'</button>';
+  if(ed<total){if(ed<total-1)h+='<span class="pg-info">···</span>';h+='<button onclick="'+fnName+'('+total+')">'+total+'</button>'}
+  h+='<button '+(page>=total?'disabled':'')+' onclick="'+fnName+'('+(page+1)+')">下一页 ›</button>';
+  h+='<span class="pg-info">共 '+total+' 页</span>';
+  return h;
+}
+function loadingHTML(msg){return'<div class="loading"><div class="spinner"></div>'+escHtml(msg)+'</div>'}
+function emptyHTML(icon,msg){return'<div class="empty"><div class="empty-icon">'+icon+'</div>'+msg+'</div>'}
+function escHtml(s){if(!s)return'';const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+// ===== Event Delegation =====
+document.addEventListener('click',function(e){
+  const card=e.target.closest('[data-poem-id]');
+  if(card&&currentSection!=='detail'){const id=parseInt(card.dataset.poemId);if(id)nav('detail',id);return}
+  const ac=e.target.closest('[data-author-id]');
+  if(ac){const n=ac.querySelector('.ptitle');if(n){nav('search');setTimeout(()=>{document.getElementById('searchInput').value=n.textContent;document.getElementById('searchType').value='author';doSearch(1)},100)}return}
+  const dc=e.target.closest('[data-dynasty-id]');
+  if(dc){const n=dc.querySelector('.stat-val');if(n){nav('search');setTimeout(()=>{document.getElementById('searchInput').value=n.textContent;document.getElementById('searchType').value='author';doSearch(1)},100)}return}
+  const pc=e.target.closest('[data-poet]');
+  if(pc){const name=pc.dataset.poet;if(name){nav('search');setTimeout(()=>{document.getElementById('searchInput').value=name;document.getElementById('searchType').value='author';doSearch(1)},100)}return}
+});
+</script>
+</body>
+</html>
