@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/logo.png" alt="chinese-poetry" height="100px">
+<img src="docs/logo.svg" alt="墨韵诗海" height="120px">
 
 <h2>墨韵诗海 — 中国古诗词学习平台</h2>
 

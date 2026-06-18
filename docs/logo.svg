@@ -1,0 +1,25 @@
+<svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#faf3e0"/>
+      <stop offset="100%" stop-color="#e8dcc4"/>
+    </radialGradient>
+    <filter id="ink-bleed">
+      <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <!-- Background circle (paper texture) -->
+  <circle cx="200" cy="200" r="195" fill="url(#bg)" stroke="#d4c9a8" stroke-width="2"/>
+
+  <!-- Outer ring -->
+  <circle cx="200" cy="200" r="185" fill="none" stroke="#b22222" stroke-width="4" opacity=".3"/>
+  <circle cx="200" cy="200" r="178" fill="none" stroke="#b22222" stroke-width="1.5" opacity=".15"/>
+
+  <!-- Main character "诗" in seal script style -->
+  <text x="200" y="240" text-anchor="middle" font-size="140" font-family="'STKaiti','KaiTi','SimSun',serif" fill="#b22222" font-weight="bold" filter="url(#ink-bleed)">诗</text>
+
+  <!-- Project name on the side -->
+  <text x="200" y="360" text-anchor="middle" font-size="28" font-family="'STKaiti','KaiTi',serif" fill="#1a1a1a" letter-spacing="4">墨 韵 诗 海</text>
+</svg>
